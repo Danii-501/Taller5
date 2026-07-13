@@ -1,0 +1,172 @@
+<?php
+$titulo_pagina = "Regístrate | Portal Académico USFQ";
+$pagina_activa = "registro";
+
+$mensaje = "";
+$tipo_mensaje = ""; // exito | error
+
+// Valores previos (para no perder lo escrito si hay error)
+$valores = [
+    'nombres' => '',
+    'apellidos' => '',
+    'correo' => '',
+    'cedula' => '',
+    'telefono' => '',
+    'facultad' => ''
+];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    // Recogemos y limpiamos los datos del formulario
+    foreach ($valores as $campo => $v) {
+        $valores[$campo] = trim($_POST[$campo] ?? '');
+    }
+
+    $errores = [];
+
+    // ---------- VALIDACIONES ----------
+    if ($valores['nombres'] === '') {
+        $errores[] = "El campo Nombres es obligatorio.";
+    }
+    if ($valores['apellidos'] === '') {
+        $errores[] = "El campo Apellidos es obligatorio.";
+    }
+    if ($valores['correo'] === '' || !filter_var($valores['correo'], FILTER_VALIDATE_EMAIL)) {
+        $errores[] = "Ingresa un correo electrónico válido.";
+    }
+    if ($valores['cedula'] === '' || !preg_match('/^[0-9]{10}$/', $valores['cedula'])) {
+        $errores[] = "La cédula debe contener 10 dígitos numéricos.";
+    }
+    if ($valores['telefono'] === '' || !preg_match('/^[0-9]{7,10}$/', $valores['telefono'])) {
+        $errores[] = "Ingresa un número de teléfono válido (7 a 10 dígitos).";
+    }
+    if ($valores['facultad'] === '') {
+        $errores[] = "Selecciona una facultad de interés.";
+    }
+
+    if (empty($errores)) {
+        // ---------- GUARDAR REGISTRO EN ARCHIVO CSV ----------
+        $archivo = __DIR__ . '/data/registros.csv';
+
+        // Si el archivo no existe, creamos la carpeta y el encabezado
+        if (!file_exists(__DIR__ . '/data')) {
+            mkdir(__DIR__ . '/data', 0755, true);
+        }
+        $nuevo = !file_exists($archivo);
+
+        $fp = fopen($archivo, 'a');
+        if ($fp) {
+            if ($nuevo) {
+                fputcsv($fp, ['Fecha', 'Nombres', 'Apellidos', 'Correo', 'Cedula', 'Telefono', 'Facultad']);
+            }
+            fputcsv($fp, [
+                date('Y-m-d H:i:s'),
+                $valores['nombres'],
+                $valores['apellidos'],
+                $valores['correo'],
+                $valores['cedula'],
+                $valores['telefono'],
+                $valores['facultad']
+            ]);
+            fclose($fp);
+
+            $mensaje = "¡Registro exitoso! Bienvenido(a), " . htmlspecialchars($valores['nombres']) . ". Hemos recibido tus datos correctamente.";
+            $tipo_mensaje = "exito";
+
+            // Limpiamos los valores tras un registro exitoso
+            foreach ($valores as $campo => $v) { $valores[$campo] = ''; }
+        } else {
+            $mensaje = "No se pudo guardar el registro. Verifica los permisos de la carpeta 'data'.";
+            $tipo_mensaje = "error";
+        }
+    } else {
+        $mensaje = implode(" ", $errores);
+        $tipo_mensaje = "error";
+    }
+}
+
+include 'includes/header.php';
+?>
+
+<section style="padding-top:60px;">
+  <div class="container">
+    <div class="seccion-titulo">
+      <span class="eyebrow">Comunidad académica</span>
+      <h3>Formulario de Registro</h3>
+      <p>Completa tus datos para unirte a nuestro portal educativo y acceder a todos los contenidos.</p>
+    </div>
+
+    <div class="registro-wrap">
+      <div class="registro-header">
+        <h3>🎓 Crea tu cuenta</h3>
+        <p>Es rápido, gratuito y solo toma un minuto</p>
+      </div>
+
+      <div class="registro-form">
+
+        <?php if ($mensaje): ?>
+          <div class="msg <?php echo $tipo_mensaje === 'exito' ? 'msg-exito' : 'msg-error'; ?>">
+            <?php echo htmlspecialchars($mensaje); ?>
+          </div>
+        <?php endif; ?>
+
+        <form method="POST" action="registro.php" novalidate>
+
+          <div class="campo-2col">
+            <div class="campo">
+              <label for="nombres">Nombres</label>
+              <input type="text" id="nombres" name="nombres" placeholder="Ej. María José" value="<?php echo htmlspecialchars($valores['nombres']); ?>">
+            </div>
+            <div class="campo">
+              <label for="apellidos">Apellidos</label>
+              <input type="text" id="apellidos" name="apellidos" placeholder="Ej. Andrade Ruiz" value="<?php echo htmlspecialchars($valores['apellidos']); ?>">
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="correo">Correo electrónico</label>
+            <input type="email" id="correo" name="correo" placeholder="ejemplo@correo.com" value="<?php echo htmlspecialchars($valores['correo']); ?>">
+          </div>
+
+          <div class="campo-2col">
+            <div class="campo">
+              <label for="cedula">Cédula</label>
+              <input type="text" id="cedula" name="cedula" maxlength="10" placeholder="10 dígitos" value="<?php echo htmlspecialchars($valores['cedula']); ?>">
+            </div>
+            <div class="campo">
+              <label for="telefono">Teléfono</label>
+              <input type="text" id="telefono" name="telefono" placeholder="09xxxxxxxx" value="<?php echo htmlspecialchars($valores['telefono']); ?>">
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="facultad">Facultad de interés</label>
+            <select id="facultad" name="facultad">
+              <option value="">Selecciona una opción</option>
+              <?php
+              $facultades = [
+                  "Ciencias e Ingeniería",
+                  "Administración de Empresas",
+                  "Ciencias Sociales y Humanidades",
+                  "Comunicación",
+                  "Ciencias de la Salud",
+                  "Arquitectura y Diseño",
+                  "Educación"
+              ];
+              foreach ($facultades as $f) {
+                  $sel = ($valores['facultad'] === $f) ? 'selected' : '';
+                  echo "<option value=\"" . htmlspecialchars($f) . "\" $sel>" . htmlspecialchars($f) . "</option>";
+              }
+              ?>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-enviar">Registrarme</button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<?php include 'includes/footer.php'; ?>

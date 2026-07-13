@@ -1,0 +1,39 @@
+<?php
+// Header reutilizable: recibe $pagina_activa desde el archivo que lo incluye
+if (!isset($pagina_activa)) { $pagina_activa = ''; }
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><?php echo isset($titulo_pagina) ? $titulo_pagina : 'Portal Académico USFQ'; ?></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="container">
+    <span>📍 Cumbayá, Quito - Ecuador</span>
+    <span>✉️ info@portal-academico.edu.ec &nbsp; | &nbsp; 📞 (02) 297-1700</span>
+  </div>
+</header>
+
+<nav class="navbar">
+  <div class="container">
+    <a href="index.php" class="brand">
+      <div class="escudo">SFQ</div>
+      <h1>Universidad San Francisco de Quito
+        <span>Portal Educativo</span>
+      </h1>
+    </a>
+    <ul class="menu">
+      <li><a href="index.php#inicio" class="<?php echo $pagina_activa=='inicio'?'activo':''; ?>">Inicio</a></li>
+      <li><a href="index.php#contenidos" class="<?php echo $pagina_activa=='contenidos'?'activo':''; ?>">Contenidos</a></li>
+      <li><a href="index.php#nosotros" class="<?php echo $pagina_activa=='nosotros'?'activo':''; ?>">Sobre Nosotros</a></li>
+      <li><a href="registro.php" class="btn-registro-nav <?php echo $pagina_activa=='registro'?'activo':''; ?>">Regístrate</a></li>
+    </ul>
+  </div>
+</nav>
